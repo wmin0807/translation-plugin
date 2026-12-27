@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>com.wmin0807.FFTranslator</string>
+    <key>CFBundleName</key><string>FF 划词翻译</string>
+    <key>CFBundleExecutable</key><string>FFTranslator</string>
+    <key>CFBundleIconFile</key><string>FF.icns</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSAccessibilityUsageDescription</key><string>按下翻译快捷键时读取当前应用中选中的文字。</string>
+</dict>
+</plist>

@@ -1,14 +1,35 @@
 # FF Selection Translator / FF 划词翻译
 
-一个轻量、无自建后端的 Chrome / Edge 网页翻译扩展。
+选中文字，按快捷键，在原文附近查看译文。也可以直接输入中文翻成英文，或输入英文单词查询英美音标和常用释义。
 
-在网页中快速连续按两次物理 `F` 键即可翻译：有选中文字时，译文会在原文附近流式显示；没有选中文字时，会弹出输入框供你输入或粘贴内容。扩展会直接调用你配置的大模型 API。
+| 版本 | 下载 | 快捷键 |
+| --- | --- | --- |
+| macOS 1.0 预览版 · macOS 14+ · Apple 芯片和 Intel | [下载 DMG](https://github.com/wmin0807/translation-plugin/releases/download/macos-v1.0-beta.1/FFTranslator-macOS-universal.dmg) · [发行说明](https://github.com/wmin0807/translation-plugin/releases/tag/macos-v1.0-beta.1) | `Control + Shift + F` |
+| Chrome / Edge 扩展 v0.4.3 | [下载 ZIP](https://github.com/wmin0807/translation-plugin/releases/download/v0.4.3/FFTranslator-browser-0.4.3.zip) · [安装步骤](#安装) | 快速连按两次 `F` |
 
-当前版本 [**v0.4.3**](#版本记录)。
+两版都需要自备 API Key，默认使用 DeepSeek V4 Flash，也支持自定义兼容接口。翻译内容会直接发给你配置的模型服务商，项目不提供中转服务器。两版可独立使用，配置分别保存。
 
-默认使用 **DeepSeek V4 Flash**，默认翻译为**简体中文**。API Key 仅保存在当前浏览器的扩展本地存储中。
+## Mac 全局快捷键
 
-## 功能
+**预览版使用本地签名，未经 Apple Developer ID 签名和公证，macOS 可能阻止打开。** 如果系统拦截，请使用下方的源码构建方式。当前已验证 Apple 芯片 Mac 上的窗口和快捷键注册，以及模拟接口的翻译流程。Intel 真机和不同应用的取词兼容性仍待验证。
+
+1. 打开 DMG，将 `FFTranslator.app` 拖入「应用程序」，从「应用程序」启动。
+2. 在菜单栏「FF 译 → 设置」填写 API Key。密钥按接口地址保存在 Mac 钥匙串。自定义接口需填写完整的 Chat Completions 地址和模型名，远程接口使用 HTTPS，本机接口也支持 HTTP。
+3. 若需要自动取词，点击「开启辅助功能」，在「系统设置 → 隐私与安全性 → 辅助功能」中授权。返回应用保存设置。
+4. 保持应用运行，选中文字后按 `Control + Shift + F`。可在设置中把 F 换成 G、T 或 Y。取不到选区或未授权时，可在浮窗输入或粘贴文字，按 `⌘ Enter` 翻译，按 `Esc` 关闭。应用不会自动读取剪贴板。
+
+### 从源码构建 Mac 版
+
+在安装了 Xcode 命令行工具和 Swift 6 编译器的 Mac 上，下载并解压源码，在项目根目录运行以下命令。测试使用模拟接口，无需密钥。
+
+```bash
+./macos/build.sh --test
+open macos/build/FFTranslator.app
+```
+
+默认构建当前 Mac 架构。运行 `./macos/package.sh` 可测试并生成双架构的本地签名 DMG，输出到 `macos/build/universal/`。修改 `core.js` 或 Swift 代码后请退出应用再重新构建，系统可能要求重新授权。
+
+## 浏览器扩展功能
 
 - 选中文字后按 `FF` 立即翻译
 - 未选中文字时按 `FF` 打开自定义输入翻译框
@@ -29,6 +50,7 @@
 
 | 版本 | 日期 | 主要变化 |
 | --- | --- | --- |
+| macOS 1.0 Beta 1 | 2026-12-27 | 首次发布独立菜单栏应用，支持全局划词与手动输入翻译。 |
 | **v0.4.3** | 2026-11-14 | 在自定义翻译按钮上显示 `Shift + Enter` 快捷键提示。 |
 | v0.4.2 | 2026-11-14 | 在自定义翻译框中按 `Shift + Enter` 即可提交。 |
 | v0.4.1 | 2026-11-14 | 划词翻译和自定义翻译弹窗均可按住标题栏拖动。 |
@@ -52,9 +74,9 @@ Firefox 暂未适配。
 
 当前版本尚未发布到 Chrome Web Store，需要通过开发者模式安装。
 
-### 方法一：下载源码
+### 方法一：下载扩展 ZIP
 
-1. 在 GitHub 仓库页面点击 **Code → Download ZIP**。
+1. 下载 [FFTranslator-browser-0.4.3.zip](https://github.com/wmin0807/translation-plugin/releases/download/v0.4.3/FFTranslator-browser-0.4.3.zip)。
 2. 解压下载的 ZIP 文件。
 3. 打开 Chrome 的 `chrome://extensions`，或 Edge 的 `edge://extensions`。
 4. 开启右上角的**开发者模式**。
@@ -149,9 +171,9 @@ DeepSeek 的接口和模型信息可参考：
 
 ## 隐私与安全
 
-- API Key 使用 `chrome.storage.local` 保存在当前浏览器配置文件中，不使用云同步。
+- Mac 版将 API Key 保存在系统钥匙串。浏览器版使用 `chrome.storage.local` 保存在当前浏览器配置文件中，不使用云同步。
 - 本项目没有自建服务端，也没有统计或分析脚本。
-- 只有在你选中文字并主动按下 `FF`，或在手动输入框中提交翻译后，相应文字才会发送给配置的模型服务商。
+- 只有在你选中文字并主动按下对应快捷键，或在手动输入框中提交翻译后，相应文字才会发送给配置的模型服务商。
 - 请求不包含网页 URL、网页标题、浏览历史或历史翻译内容。
 - 本地存储不等同于系统钥匙串或硬件加密。能访问浏览器用户目录或调试扩展的人仍可能读取 Key。
 - 请勿在不可信电脑上保存 API Key，也不要翻译不应发送给第三方模型服务商的敏感内容。
@@ -200,6 +222,7 @@ DeepSeek 的接口和模型信息可参考：
 ├── options.html        # 设置页
 ├── options.css
 ├── options.js
+├── macos/              # Swift 菜单栏应用、构建脚本和测试
 ├── icons/              # 工具栏和扩展管理页图标
 ├── docs/               # 产品需求与技术设计
 └── tests/              # 单元测试与浏览器测试页面
